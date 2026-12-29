@@ -20,3 +20,6 @@ Vedi DEPLOY.md e SECURITY.md.
 
 ## Condivisione e rilascio
 Copia cifrata di un singolo gruppo (.mmgroup), senza conti personali; l'import crea una nuova copia, non un gruppo collaborativo. Blocco automatico dopo inattività e rotazione passphrase locale. `npm run build` produce `dist/` con manifest SHA-256; CI allega il pacchetto statico solo dopo i test.
+
+### Collaborazione firmata (beta)
+Spazi separati dai gruppi personali, inviti con verifica impronte ECDSA P-256, ruoli amministratore/membro/sola lettura, proposte e stati firmati cifrati e approvazione amministratore. Scambio manuale di file, senza backend del gestore. Identità e spazi sono cifrati nell'archivio locale ma esclusi dal sync personale e dal backup movimenti: esportare il backup identità separato. Non è compatibile con le firme/trasporti Android, né con la collaborazione live automatica. La revoca impedisce nuove proposte accettate dall'amministratore, non cancella copie già ricevute; ruotare la passphrase per la riservatezza futura.

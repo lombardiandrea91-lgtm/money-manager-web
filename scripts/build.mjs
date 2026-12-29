@@ -1,6 +1,6 @@
 import{mkdir,rm,copyFile,writeFile,readFile}from 'node:fs/promises';
 import{createHash}from 'node:crypto';
-const assets=['index.html','style.css','app.js','config.js','group-share.js','model.js','crypto.js','vault.js','android.js','sync.js','csv.js','bank.js','xlsx.js','sw.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const assets=['index.html','style.css','app.js','config.js','group-share.js','collab.js','model.js','crypto.js','vault.js','android.js','sync.js','csv.js','bank.js','xlsx.js','sw.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 const client=process.env.GOOGLE_OAUTH_CLIENT_ID||'';
 if(client&&!/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(client))throw Error('GOOGLE_OAUTH_CLIENT_ID non valido');
 await rm('dist',{recursive:true,force:true});await mkdir('dist');

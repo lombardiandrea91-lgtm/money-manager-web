@@ -1,0 +1,28 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import{event,split}from '../model.js';
+import{snapshot}from '../group-share.js';
+import{createIdentity,makeJoin,createWorkspace,authorizeJoin,acceptInvite,acceptState,roleOf,assignedMember,changeRole,makeProposal,verifyProposal,approveProposal,sealPackage,openPackage,exportRecovery,importRecovery,verifyState}from '../collab.js';
+const secret='group transfer password 2026';
+const events=[event('group',{name:'Test',currency:'EUR',mode:'split',archived:false},'g'),event('member',{group:'g',name:'Admin'},'a'),event('member',{group:'g',name:'Member'},'b'),event('movement',{kind:'income',cents:100,currency:'EUR',date:'2025-01-01',category:'PRIVATE_MARKER',note:'',account:''},'private')];
+test('signed invitation, fingerprint, roles, encrypted proposal, replay and revocation',async()=>{
+ const owner=await createIdentity(),member=await createIdentity(),reader=await createIdentity();
+ let state=await createWorkspace(snapshot(events,'g'),owner,'a');
+ const request=await makeJoin(member,'Member');
+ await assert.rejects(authorizeJoin(state,owner,request,'member','b','wrong'));
+ const result=await authorizeJoin(state,owner,request,'member','b',member.id);state=result.state;
+ const raw=await sealPackage(result.invite,secret);assert.ok(!raw.includes('PRIVATE_MARKER'));assert.ok(!JSON.stringify(result.invite).includes('PRIVATE_MARKER'));assert.ok(!JSON.stringify(result.invite).includes(owner.privateKey.d));
+ const invite=await openPackage(raw,secret);await assert.rejects(acceptInvite(invite,member,[request],reader.id));
+ await assert.rejects(acceptInvite(invite,reader,[request],owner.id));
+ const joined=await acceptInvite(invite,member,[request],owner.id);assert.equal(roleOf(joined,member),'member');
+ const rrequest=await makeJoin(reader,'Reader');const rjoin=await authorizeJoin(state,owner,rrequest,'read-only','',reader.id);state=rjoin.state;
+ const reading=await acceptInvite(rjoin.invite,reader,[rrequest],owner.id);assert.equal(roleOf(reading,reader),'read-only');
+ const op={entity:'shared',data:{group:'g',payer:'b',currency:'EUR',cents:100,date:'2025-01-01',note:'Cena',category:'Cibo',shares:split(100,['a','b'])}};
+ await assert.rejects(makeProposal(reading,reader,op));await assert.rejects(makeProposal(joined,member,{...op,data:{...op.data,payer:'a'}}));
+ const proposal=await makeProposal(joined,member,op),wire=await sealPackage(proposal,secret);assert.ok(!wire.includes('Cena'));await assert.rejects(openPackage(wire,'different password 2026'));
+ const decoded=await openPackage(wire,secret),tampered=structuredClone(decoded);tampered.body.operation.data.note='altered';await assert.rejects(verifyProposal(state,tampered));
+ await assert.rejects(approveProposal(state,member,decoded));state=await approveProposal(state,owner,decoded);assert.equal(state.body.snapshot.rows.filter(r=>r.entity==='shared').length,1);await assert.rejects(approveProposal(state,owner,decoded));
+ const updated=await acceptState(joined,state);await assert.rejects(acceptState(updated,joined));const changed=structuredClone(state);changed.body.snapshot.rows[0].data.name='altered';await assert.rejects(verifyState(changed));
+ const pending=await makeProposal(updated,member,op);state=await changeRole(state,owner,member.id,'revoked');assert.equal(roleOf(state,member),'revoked');await assert.rejects(approveProposal(state,owner,pending));await assert.rejects(makeProposal(state,member,op));assert.equal(roleOf(await acceptState(updated,state),member),'revoked');
+ const recovery=await exportRecovery({identity:owner,workspaces:[state],pending:[]},secret);assert.ok(!recovery.includes(owner.privateKey.d));const restored=await importRecovery(recovery,secret);assert.equal(restored.identity.id,owner.id);assert.equal(restored.workspaces[0].body.revision,state.body.revision);
+});
+test('expired join rejected and role cannot be impersonated',async()=>{const a=await createIdentity(),b=await createIdentity();const s=await createWorkspace(snapshot(events,'g'),a,'a'),r=await makeJoin(b,'Member',0);await assert.rejects(authorizeJoin(s,a,r,'member','b',b.id));await assert.rejects(changeRole(s,b,a.id,'read-only'))});

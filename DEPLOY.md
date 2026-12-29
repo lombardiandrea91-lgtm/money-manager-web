@@ -26,3 +26,9 @@ Eseguire CI, smoke test desktop e mobile, installazione iOS/Android, sync live c
 
 ## Pacchetto statico verificato
 `npm run build` genera `dist/` con allowlist dei file pubblici e SHA256SUMS. Scarica `money-manager-web-static` dall'ultima esecuzione CI riuscita. Puoi distribuire tale cartella su hosting HTTPS senza backend. Per preconfigurare Google OAuth, crea la variabile Actions **GOOGLE_OAUTH_CLIENT_ID** in Settings → Secrets and variables → Actions → Variables; il client ID è pubblico, non inserire un client secret. In locale puoi passare la stessa variabile d'ambiente al build. Avvia il workflow Pages solo dopo l'attivazione di Pages; non cambiare visibilità del repo.
+
+## Collaborazione firmata (beta)
+1. L'amministratore crea un gruppo personale con un partecipante e lo copia in uno spazio Collaborazione. Ogni utente crea la propria identità e salva il backup identità separato.
+2. Il destinatario esporta una richiesta .mmjoin (pubblica, non contiene dati finanziari). L'amministratore verifica l'impronta SHA-256 via altro canale, sceglie un ruolo e restituisce l'invito .mmcollab cifrato con passphrase di gruppo separata. Il destinatario confronta l'impronta dell'amministratore prima di accettare.
+3. I membri esportano proposte firmate. L'amministratore verifica e approva, esporta lo stato firmato aggiornato e lo distribuisce. Lettori e membri importano solo stati firmati dall'amministratore; le revisioni precedenti vengono rifiutate. I file possono essere scambiati tramite un cloud condiviso dagli utenti, senza usare l'archivio personale.
+4. In caso di revoca, l'amministratore rimuove il ruolo e usa una nuova passphrase di gruppo per i pacchetti successivi, comunicandola solo ai partecipanti rimasti. Le copie precedenti restano leggibili da chi le ha ricevute. Non condividere il backup identità o la passphrase personale.

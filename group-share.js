@@ -1,4 +1,4 @@
-import{check,project,event,merge,validate,uuid}from './model.js';
+import{check,project,event,merge,validate,uuid,canonical}from './model.js';
 import{random,b64,un64,derive,encrypt,decrypt}from './crypto.js';
 const kinds=['group','member','shared','contribution','cashExpense','settlement','budget'];
 const context='mm-group-snapshot-v1';
@@ -8,3 +8,10 @@ function inspect(s){check(s&&typeof s.groupId==='string'&&Array.isArray(s.rows)&
 export async function exportGroup(events,groupId,secret){check(secret.length>=16,'Passphrase del gruppo di almeno 16 caratteri');const s=inspect(snapshot(events,groupId)),salt=random(16);return JSON.stringify({format:'mm-group-snapshot',v:1,salt:b64(salt),...await encrypt(s,await derive(secret,salt),context)})}
 export async function readGroup(raw,secret){check(raw.length<=30000000,'File gruppo troppo grande');const x=JSON.parse(raw);check(x.format==='mm-group-snapshot'&&x.v===1&&un64(x.salt).length===16,'File gruppo non valido');return inspect(await decrypt(x,await derive(secret,un64(x.salt)),context))}
 export function importGroup(s){inspect(s);const ids=new Map(s.rows.map(r=>[r.id,uuid()]));const rows=s.rows.map(r=>{const d=clean(r.entity,r.data);for(const k of ['group','member','payer','from','to'])if(d[k])d[k]=ids.get(d[k]);if(r.entity==='shared')d.shares=d.shares.map(x=>({...x,member:ids.get(x.member)}));if(r.entity==='group')d.name=(d.name.slice(0,490)+' (copia)');return event(r.entity,d,ids.get(r.id))});return merge(rows)}
+
+export function validateSnapshot(s){
+ inspect(s);
+ const cleanSnapshot={groupId:s.groupId,rows:s.rows.map(r=>({entity:r.entity,id:r.id,data:clean(r.entity,r.data)}))};
+ check(canonical(cleanSnapshot)===canonical(s),'Il pacchetto contiene campi non previsti');
+ return cleanSnapshot
+}
