@@ -1,7 +1,15 @@
 import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
-import{mkdir}from 'node:fs/promises';
-const engine=process.env.BROWSER==='webkit'?webkit:chromium,engineName=engine.name(),base=process.env.BASE_URL||'http://localhost:8080/';
+import{mkdir,readFile}from 'node:fs/promises';
+import{createServer}from 'node:http';
+const engine=process.env.BROWSER==='webkit'?webkit:chromium,engineName=engine.name();
+let base=process.env.BASE_URL||'http://localhost:8080/',server=null;
+if(engineName==='webkit'){
+ const mime={html:'text/html;charset=utf-8',js:'application/javascript',css:'text/css',webmanifest:'application/manifest+json',svg:'image/svg+xml',png:'image/png'};
+ server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://127.0.0.1'),path=u.pathname;if(!path.startsWith('/dist/')){res.writeHead(404).end();return}const file=path.slice(6)||'index.html';if(!/^[A-Za-z0-9._-]+$/.test(file)||file==='.'||file==='..'){res.writeHead(404).end();return}const ext=file.split('.').pop(),data=await readFile('dist/'+file);res.writeHead(200,{'content-type':mime[ext]||'application/octet-stream','cache-control':'no-store'});res.end(data)}catch{res.writeHead(404).end()}});
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));base='http://127.0.0.1:'+server.address().port+'/dist/';
+}
+async function stopServer(){if(!server)return;const s=server;server=null;await new Promise(ok=>{s.close(ok);s.closeAllConnections()})}
 const browser=await engine.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -34,8 +42,7 @@ try{
  await page.getByText('Importati 1 movimenti.',{exact:true}).waitFor();
  await page.evaluate(()=>navigator.serviceWorker.ready);
  await page.reload();await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
- await context.setOffline(true);
- await page.reload();
+ if(engineName==='webkit'){await page.goto('about:blank');await stopServer();await page.goto(base,{waitUntil:'domcontentloaded'})}else{await context.setOffline(true);await page.reload()}
  await page.locator('#unlock input').fill(password);
  await page.getByRole('button',{name:'Sblocca / crea archivio'}).click();
  await page.getByRole('heading',{name:'Riepilogo'}).waitFor();
@@ -58,4 +65,4 @@ try{
  await page.getByRole('heading',{name:'Riepilogo'}).waitFor();
  assert.deepEqual(errors,[]);
  console.log(engineName+': Mobile viewport, encrypted IndexedDB, persistence, offline reload, password rotation OK');
-}catch(e){await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/browser-'+engineName+'-failure.png',fullPage:true}).catch(()=>{});console.error('Page errors:',errors);throw e}finally{await browser.close()}
+}catch(e){await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/browser-'+engineName+'-failure.png',fullPage:true}).catch(()=>{});console.error('Page errors:',errors);throw e}finally{await browser.close();await stopServer()}

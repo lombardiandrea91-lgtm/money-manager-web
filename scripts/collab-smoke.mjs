@@ -8,7 +8,7 @@ const form=(p,n)=>p.locator('form').filter({has:button(p,n)});
 async function submit(p,n){await button(p,n).click()}
 async function fill(p,submitName,name,value){await form(p,submitName).locator('[name='+name+']').fill(value)}
 async function file(p,submitName,path){await form(p,submitName).locator('input[type=file]').setInputFiles(path)}
-async function download(p,n,name){const promise=p.waitForEvent('download');await submit(p,n);const d=await promise,path=join(dir,name);await d.saveAs(path);return path}
+async function download(p,n,name){await submit(p,n);const link=p.getByRole('link',{name:/^Scarica file pronto:/});await link.waitFor();const [d]=await Promise.all([p.waitForEvent('download'),link.click()]);const path=join(dir,name);await d.saveAs(path);await link.waitFor({state:'hidden'});return path}
 async function status(p,text){await p.locator('#status').filter({hasText:text}).waitFor()}
 async function login(p){await p.goto(base);await p.locator('#unlock input').fill(password);await submit(p,'Sblocca / crea archivio');await p.getByRole('heading',{name:'Riepilogo'}).waitFor()}
 async function identity(p){await submit(p,'Collaborazione');await submit(p,'Crea identità di collaborazione');await status(p,'Identità creata');const t=await p.getByText(/^Impronta SHA-256: /).textContent();return t.split(': ')[1]}
@@ -30,4 +30,4 @@ try{
  await submit(b,'Blocca');await b.locator('#unlock input').fill(password);await submit(b,'Sblocca / crea archivio');await b.getByRole('heading',{name:'Riepilogo'}).waitFor();await submit(b,'Collaborazione');await b.getByRole('heading',{name:'Vacanza · Membro · rev. 2'}).waitFor();await b.getByText('Cena collaborazione',{exact:false}).waitFor();
  await submit(a,'Gruppi');await a.getByRole('heading',{name:'Vacanza · EUR'}).waitFor();assert.equal(await a.getByText('Cena collaborazione',{exact:false}).count(),0);
  assert.deepEqual(errors,[]);console.log('Signed group UI: separate browser profiles, invitation, proposal approval, update and local persistence OK');
-}catch(e){await mkdir('test-results',{recursive:true});await a.screenshot({path:'test-results/collab-admin.png',fullPage:true}).catch(()=>{});await b.screenshot({path:'test-results/collab-member.png',fullPage:true}).catch(()=>{});console.error('Page errors:',errors);throw e}finally{await browser.close();await rm(dir,{recursive:true,force:true})}
+}catch(e){await mkdir('test-results',{recursive:true});await a.screenshot({path:'test-results/collab-admin.png',fullPage:true}).catch(()=>{});await b.screenshot({path:'test-results/collab-member.png',fullPage:true}).catch(()=>{});console.error('Page errors:',errors,'Admin status:',await a.locator('#status').textContent().catch(()=>''),'Member status:',await b.locator('#status').textContent().catch(()=>''));throw e}finally{await browser.close();await rm(dir,{recursive:true,force:true})}

@@ -6,7 +6,7 @@ if(client&&!/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(client))throw
 await rm('dist',{recursive:true,force:true});await mkdir('dist');
 for(const file of assets)await copyFile(file,'dist/'+file);
 if(client){const file='dist/config.js',s=await readFile(file,'utf8');await writeFile(file,s.replace("googleClientId:''",'googleClientId:'+JSON.stringify(client)))}
-const revision=createHash('sha256');for(const file of assets){revision.update(file+'\0');revision.update(await readFile('dist/'+file))}const release=revision.digest('hex').slice(0,24),worker=await readFile('dist/sw.js','utf8');if(!worker.includes('source-v10'))throw Error('Marker versione service worker mancante');await writeFile('dist/sw.js',worker.replace('source-v10','release-'+release));
+const revision=createHash('sha256');for(const file of assets){revision.update(file+'\0');revision.update(await readFile('dist/'+file))}const release=revision.digest('hex').slice(0,24),worker=await readFile('dist/sw.js','utf8');if(!worker.includes('source-v11'))throw Error('Marker versione service worker mancante');await writeFile('dist/sw.js',worker.replace('source-v11','release-'+release));
 const hashes=[];for(const file of assets){const hash=createHash('sha256').update(await readFile('dist/'+file)).digest('hex');hashes.push(hash+'  '+file)}
 await writeFile('dist/.nojekyll','');await writeFile('dist/SHA256SUMS',hashes.join('\n')+'\n');
 console.log('Static release: '+assets.length+' assets, no user data');

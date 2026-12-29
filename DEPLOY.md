@@ -34,3 +34,5 @@ Eseguire CI, smoke test desktop e mobile, installazione iOS/Android, sync live c
 4. In caso di revoca, l'amministratore rimuove il ruolo e usa una nuova passphrase di gruppo per i pacchetti successivi, comunicandola solo ai partecipanti rimasti. Le copie precedenti restano leggibili da chi le ha ricevute. Non condividere il backup identità o la passphrase personale.
 
 La CI collauda il pacchetto statico sotto `/dist/` (percorso relativo come GitHub Pages) e non soltanto i sorgenti. Il service worker usa una revisione derivata dall'hash del build, compresa la configurazione OAuth, e una cache per scope. Non forza aggiornamenti mentre la vecchia app è aperta: dopo un nuovo rilascio chiudi tutte le schede, quindi riapri. Chromium e WebKit in CI non sostituiscono il collaudo di installazione su dispositivi fisici.
+
+I download vengono preparati nel browser e mostrati con un link esplicito «Scarica file pronto», per evitare blocchi dell'attivazione utente su browser mobili. Il link viene rimosso dopo l'uso o al blocco dell'archivio. Il collaudo WebKit spegne il server statico dedicato per verificare la riapertura senza rete.
