@@ -1,5 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import{mkdir}from 'node:fs/promises';
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -21,6 +22,7 @@ try{
  await page.getByRole('button',{name:'Aggiungi movimento'}).click();
  await page.getByText('Movimento offline',{exact:false}).waitFor();
  await page.getByRole('button',{name:'Importa',exact:true}).click();
+ await page.getByRole('heading',{name:'Importazione bancaria'}).waitFor();
  await page.locator('input[type=file]').setInputFiles('test/fixtures/bank.xlsx');
  await page.getByRole('button',{name:'Analizza file'}).click();
  await page.getByText('bank.xlsx · 2 righe',{exact:true}).waitFor();
@@ -39,6 +41,20 @@ try{
  await page.getByRole('button',{name:'Movimenti',exact:true}).click();
  await page.getByText('Movimento offline',{exact:false}).waitFor();
  const plaintext=await page.evaluate(async()=>{const db=await new Promise((ok,no)=>{const r=indexedDB.open('money-manager',2);r.onsuccess=()=>ok(r.result);r.onerror=no});const box=await new Promise(ok=>{const r=db.transaction('vault').objectStore('vault').get('main');r.onsuccess=()=>ok(r.result)});db.close();return JSON.stringify(box).includes('Movimento offline')});
- assert.equal(plaintext,false);assert.deepEqual(errors,[]);
+ assert.equal(plaintext,false);
+ await page.getByRole('button',{name:'Archivio',exact:true}).click();
+ await page.locator('input[name=current]').fill(password);
+ await page.locator('input[name=next]').fill('new browser password 2026');
+ await page.locator('input[name=repeat]').fill('new browser password 2026');
+ await page.getByRole('button',{name:'Cambia passphrase locale'}).click();
+ await page.getByText('Passphrase locale aggiornata',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Blocca',exact:true}).click();
+ await page.locator('#unlock input').fill(password);
+ await page.getByRole('button',{name:'Sblocca / crea archivio'}).click();
+ await page.getByText('Impossibile sbloccare:',{exact:false}).waitFor();
+ await page.locator('#unlock input').fill('new browser password 2026');
+ await page.getByRole('button',{name:'Sblocca / crea archivio'}).click();
+ await page.getByRole('heading',{name:'Riepilogo'}).waitFor();
+ assert.deepEqual(errors,[]);
  console.log('Mobile viewport, encrypted IndexedDB, persistence, offline reload OK');
-}finally{await browser.close()}
+}catch(e){await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/browser-failure.png',fullPage:true}).catch(()=>{});console.error('Page errors:',errors);throw e}finally{await browser.close()}

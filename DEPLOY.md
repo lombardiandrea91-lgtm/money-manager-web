@@ -23,3 +23,6 @@ Crea una cartella dedicata vuota, usa password applicativa revocabile e URL HTTP
 
 ## Checklist pubblicazione
 Eseguire CI, smoke test desktop e mobile, installazione iOS/Android, sync live con entrambi i provider, import di un backup MMB reale di test e ripristino web, verifica privacy e sicurezza. Non usare dati finanziari reali prima del completamento.
+
+## Pacchetto statico verificato
+`npm run build` genera `dist/` con allowlist dei file pubblici e SHA256SUMS. Scarica `money-manager-web-static` dall'ultima esecuzione CI riuscita. Puoi distribuire tale cartella su hosting HTTPS senza backend. Per preconfigurare Google OAuth, crea la variabile Actions **GOOGLE_OAUTH_CLIENT_ID** in Settings → Secrets and variables → Actions → Variables; il client ID è pubblico, non inserire un client secret. In locale puoi passare la stessa variabile d'ambiente al build. Avvia il workflow Pages solo dopo l'attivazione di Pages; non cambiare visibilità del repo.

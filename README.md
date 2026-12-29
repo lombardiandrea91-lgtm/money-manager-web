@@ -17,3 +17,6 @@ Node 22 per i test: npm test. Per sviluppo: npm start, poi http://localhost:8080
 Non è una replica completa di Android: inviti, ruoli, firme, revoca dei dispositivi e sincronizzazione diretta Android-web non sono trasferiti. I backup Android vengono autenticati con GCM ma non viene verificata ogni firma originale. La proiezione non garantisce tutte le invarianti del processore Android. La cronologia conserva le versioni per recupero manuale. L'importazione segnala tipi non convertiti e richiede conferma. Nessuna cancellazione sicura forense garantita. Il provider cloud osserva metadati, tempi e dimensioni; il gestore dell'hosting può alterare codice e Google Identity è codice di terzi. Il provider non deve essere controllato dal gestore. Non è una garanzia legale di assenza di trattamento dati.
 
 Vedi DEPLOY.md e SECURITY.md.
+
+## Condivisione e rilascio
+Copia cifrata di un singolo gruppo (.mmgroup), senza conti personali; l'import crea una nuova copia, non un gruppo collaborativo. Blocco automatico dopo inattività e rotazione passphrase locale. `npm run build` produce `dist/` con manifest SHA-256; CI allega il pacchetto statico solo dopo i test.

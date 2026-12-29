@@ -9,17 +9,42 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm run check
       - run: npm test
+      - name: Build static release
+        run: npm run build
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
-      - run: |
+      - name: Browser and provider integration
+        run: |
           python3 -m http.server 8080 > /tmp/mm-http.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://localhost:8080 >/dev/null && break; sleep 1; done
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080 >/dev/null 2>&1 && break; sleep 1; done
+          curl -fsS http://localhost:8080 >/dev/null
           node scripts/browser-smoke.mjs
           node scripts/provider-smoke.mjs
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-diagnostics
+          path: |
+            /tmp/mm-http.log
+            test-results/
+          if-no-files-found: ignore
+      - name: Upload tested static release
+        uses: actions/upload-artifact@v4
+        with:
+          name: money-manager-web-static
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

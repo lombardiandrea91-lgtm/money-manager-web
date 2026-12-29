@@ -17,10 +17,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check && npm test
-      - run: |
-          mkdir -p dist
-          cp index.html style.css app.js model.js crypto.js vault.js android.js sync.js csv.js bank.js xlsx.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png dist/
-          touch dist/.nojekyll
+      - name: Build static release
+        env:
+          GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
+        run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

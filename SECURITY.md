@@ -6,3 +6,5 @@
 - La conversione MMB è un import autenticato dal contenitore, non la verifica delle firme individuali o delle autorizzazioni Android. Le chiavi private Android non vengono memorizzate; importare solo backup propri. Il formato web è distinto, non esportabile verso Android.
 - I gruppi sono registri personali e non garantiscono autenticazione o autorizzazione tra partecipanti. Non distribuire una passphrase personale per condividere un gruppo.
 - Non vi sono garanzie di disponibilità: cancellazione dati browser, revoca cloud, perdita password, quota storage possono rendere il recupero impossibile. Mantieni backup cifrati offline.
+
+- Blocco locale dopo 5 minuti di inattività; modifica della passphrase locale con nuova derivazione e scrittura atomica. Non ruota chiavi cloud o backup esistenti. Le copie gruppo .mmgroup hanno passphrase distinta (almeno 16 caratteri) e contengono solo dati correnti del gruppo selezionato. Non sono inviti firmati, non assegnano ruoli, non consentono revoca di copie ricevute; condividere solo con destinatari fidati e con passphrase separata su canale distinto.
