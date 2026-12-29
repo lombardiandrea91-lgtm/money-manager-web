@@ -9,7 +9,7 @@ import{webdav,drive,driveToken,synchronize}from './sync.js';
 const $=id=>document.getElementById(id),status=s=>$('status').textContent=s;
 let vault=null,tab='Dashboard',month=today().slice(0,7),curr='EUR',session=null,timer=null,busy=false,editing=null,search='',importDraft=null;
 const tabs=['Dashboard','Movimenti','Conti','Budget','Pianificati','Gruppi','Importa','Cronologia','Archivio'];
-function el(tag,props={},...children){const n=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else if(k==='hidden'||k==='disabled')n[k]=v;else n.setAttribute(k,v)}for(const c of children.flat())if(c!=null)n.append(c);return n}
+function el(tag,props={},...children){const n=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else if(k==='hidden'||k==='disabled')n[k]=v;else n.setAttribute(k,v)}for(const c of children.flat(Infinity))if(c!=null)n.append(c);return n}
 const money=(n,c='EUR')=>new Intl.NumberFormat('it-IT',{style:'currency',currency:c,minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100);
 const num=n=>(n/100).toFixed(2);
 const action=(title,fn,secondary=true)=>el('button',{type:'button',class:secondary?'secondary':'',onclick:()=>Promise.resolve().then(fn).catch(e=>status(e.message)),text:title});
