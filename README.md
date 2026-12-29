@@ -1,7 +1,2 @@
 # Money Manager Web
-
-PWA local-first per la gestione delle finanze personali. Repository separato dall'app Android originale.
-
-Obiettivo: dati locali, backup cifrati e sincronizzazione tramite storage personale dell'utente, senza database finanziario centralizzato.
-
-La sincronizzazione automatica e la migrazione completa Android sono ancora da implementare.
+PWA statica local-first, senza backend del gestore. IndexedDB, Web Crypto AES-GCM/PBKDF2, eventi immutabili su cartella WebDAV personale. Avvia con un server statico HTTPS (localhost per sviluppo). Crea una cartella dedicata vuota su Nextcloud, configura CORS per l'origine della PWA e usa la stessa passphrase su entrambi i dispositivi. Le credenziali rimangono in memoria per la sessione. Sync ogni 60 secondi a pagina aperta, non in background. Non usare dati reali prima dei test di integrazione. Il server vede metadati e identificativi; il gestore dell'hosting può modificare il codice distribuito. Migrazione Android, conti, budget, backup e test browser ancora da completare.
