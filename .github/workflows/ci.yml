@@ -66,6 +66,19 @@ jobs:
       - run: pip install -r native-bridge/requirements.txt
       - run: python -m py_compile native-bridge/bridge.py native-bridge/apply_android_patch.py native-bridge/tests/verify_kotlin.py
       - run: python -m unittest discover -s native-bridge/tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/native-peer-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: native-browser-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: money-manager-native-bridge

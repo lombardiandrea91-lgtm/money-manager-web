@@ -28,6 +28,21 @@ try{
  await fill(a,'Esporta aggiornamento firmato','secret',secret);const state=await download(a,'Esporta aggiornamento firmato','state.mmcollab');
  await file(b,'Importa aggiornamento',state);await fill(b,'Importa aggiornamento','secret',secret);await submit(b,'Importa aggiornamento');await b.getByRole('heading',{name:'Vacanza · Membro · rev. 2'}).waitFor();await b.getByText('Cena collaborazione',{exact:false}).waitFor();
  await submit(b,'Blocca');await b.locator('#unlock input').fill(password);await submit(b,'Sblocca / crea archivio');await b.getByRole('heading',{name:'Riepilogo'}).waitFor();await submit(b,'Collaborazione');await b.getByRole('heading',{name:'Vacanza · Membro · rev. 2'}).waitFor();await b.getByText('Cena collaborazione',{exact:false}).waitFor();
+
+ const cloud=new Map(),cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,PUT,PROPFIND,OPTIONS','access-control-allow-headers':'authorization,content-type,depth,if-none-match'};
+ for(const ctx of [adminContext,memberContext])await ctx.route('https://group.example.test/**',async route=>{
+  const req=route.request(),method=req.method(),name=decodeURIComponent(new URL(req.url()).pathname.split('/').pop());
+  if(method==='OPTIONS')return route.fulfill({status:204,headers:cors});
+  if(method==='PROPFIND')return route.fulfill({status:207,headers:{...cors,'content-type':'application/xml'},body:'<d:multistatus xmlns:d="DAV:">'+[...cloud.keys()].map((n,i)=>'<d:response><d:href>/group/'+encodeURIComponent(n)+'</d:href><d:propstat><d:prop><d:getetag>v'+i+'</d:getetag></d:prop></d:propstat></d:response>').join('')+'</d:multistatus>'});
+  if(method==='PUT'){assert.equal(req.headers()['if-none-match'],'*');if(cloud.has(name))return route.fulfill({status:412,headers:cors});cloud.set(name,req.postData());return route.fulfill({status:201,headers:cors})}
+  if(method==='GET')return route.fulfill({status:cloud.has(name)?200:404,headers:cors,body:cloud.get(name)||''});throw Error(method)
+ });
+ async function until(pred){for(let i=0;i<200;i++){if(pred())return;await new Promise(r=>setTimeout(r,100))}throw Error('Cloud operation not observed')}
+ for(const p of [a,b]){for(const [k,v] of Object.entries({url:'https://group.example.test/group/',user:'test',token:'test-password',secret}))await fill(p,'Connetti sync gruppo',k,v);p.once('dialog',d=>d.accept());await submit(p,'Connetti sync gruppo');await status(p,'Sync gruppo: revisione 2')}
+ await fill(b,'Invia proposta al gruppo','amount','12');await fill(b,'Invia proposta al gruppo','note','Cena cloud automatica');await submit(b,'Invia proposta al gruppo');await until(()=>[...cloud.keys()].some(n=>n.includes('-p-')));
+ await submit(a,'Sincronizza gruppo ora');await button(a,'Approva proposta cloud').waitFor();a.once('dialog',d=>d.accept());await submit(a,'Approva proposta cloud');await until(()=>[...cloud.keys()].some(n=>n.endsWith('-s-3.mm-event')));
+ await submit(b,'Sincronizza gruppo ora');await b.getByRole('heading',{name:'Vacanza · Membro · rev. 3'}).waitFor();await b.getByText('Cena cloud automatica',{exact:false}).waitFor();for(const payload of cloud.values())assert.ok(!payload.includes('Cena cloud automatica'));
+ console.log('Automatic group UI: shared WebDAV simulation, outbox, approval, encrypted revision convergence OK');
  await submit(a,'Gruppi');await a.getByRole('heading',{name:'Vacanza · EUR'}).waitFor();assert.equal(await a.getByText('Cena collaborazione',{exact:false}).count(),0);
  assert.deepEqual(errors,[]);console.log('Signed group UI: separate browser profiles, invitation, proposal approval, update and local persistence OK');
 }catch(e){await mkdir('test-results',{recursive:true});await a.screenshot({path:'test-results/collab-admin.png',fullPage:true}).catch(()=>{});await b.screenshot({path:'test-results/collab-member.png',fullPage:true}).catch(()=>{});console.error('Page errors:',errors,'Admin status:',await a.locator('#status').textContent().catch(()=>''),'Member status:',await b.locator('#status').textContent().catch(()=>''));throw e}finally{await browser.close();await rm(dir,{recursive:true,force:true})}
