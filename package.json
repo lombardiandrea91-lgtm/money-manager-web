@@ -1,0 +1,10 @@
+{
+  "name": "money-manager-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check app.js && node --check sync.js && node --check android.js && node --check sw.js",
+    "start": "python3 -m http.server 8080"
+  }
+}
