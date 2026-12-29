@@ -2,3 +2,6 @@
 @media(prefers-color-scheme:dark){html{background:#121923;color:#e3eaf3}section{background:#1b2635;border-color:#34455b}header p,.muted,label,#status{color:#b9c9de}input,select{background:#121923;color:#e3eaf3;border-color:#65768a}button{background:#355777;border-color:#65768a}button.secondary{background:#29394d;color:#e3eaf3}article,li{border-color:#34455b}.metric{background:#243a40}nav button[aria-current=true]{background:#17664d}}
 
 .download-box{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #17664d;border-radius:10px;padding:12px;margin:12px 0}.download-box a{color:inherit;font-weight:600;overflow-wrap:anywhere;text-decoration:underline}
+
+/* Prevent long key fingerprints and grid children from widening the mobile viewport. */
+main,section,article,form,label,.muted,li,nav{min-width:0;overflow-wrap:anywhere}form>*{min-width:0;max-width:100%}button{white-space:normal;overflow-wrap:anywhere}@media(max-width:600px){form{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:360px){form{grid-template-columns:minmax(0,1fr)}}
