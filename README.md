@@ -1,2 +1,18 @@
 # Money Manager Web
-PWA statica local-first, senza backend del gestore. IndexedDB, Web Crypto AES-GCM/PBKDF2, eventi immutabili su cartella WebDAV personale. Avvia con un server statico HTTPS (localhost per sviluppo). Crea una cartella dedicata vuota su Nextcloud, configura CORS per l'origine della PWA e usa la stessa passphrase su entrambi i dispositivi. Le credenziali rimangono in memoria per la sessione. Sync ogni 60 secondi a pagina aperta, non in background. Non usare dati reali prima dei test di integrazione. Il server vede metadati e identificativi; il gestore dell'hosting può modificare il codice distribuito. Migrazione Android, conti, budget, backup e test browser ancora da completare.
+
+PWA local-first per finanze personali, senza database finanziario del gestore. Versione in sviluppo: non utilizzare come unica copia di dati reali prima di verificare i test e il ripristino.
+
+## Funzioni
+- Movimenti, conti multivaluta (nessuna conversione automatica), trasferimenti, categorie, budget mensili e statistiche.
+- Spese pianificate e ricorrenti con conferma esplicita, registri di gruppo personali (quote uguali, percentuali, fisse, cassa comune, rimborsi).
+- IndexedDB con archivio AES-GCM e migrazione automatica dell'archivio web precedente.
+- Backup cifrati web e importazione unidirezionale MMB Android v1/v2 con report degli eventi non supportati.
+- Sync a eventi immutabili via WebDAV o Google Drive appDataFolder; connessione in memoria, ogni 60 secondi a pagina aperta.
+
+## Avvio
+Node 22 per i test: npm test. Per sviluppo: npm start, poi http://localhost:8080. Produzione: HTTPS statico. Nessun pacchetto runtime.
+
+## Limiti
+Non è una replica completa di Android: inviti, ruoli, firme, revoca dei dispositivi, rimozione complessa dei membri, CSV e sincronizzazione diretta Android-web non sono trasferiti. I backup Android vengono autenticati con GCM ma non viene verificata ogni firma originale. La proiezione non garantisce tutte le invarianti del processore Android. L'importazione segnala tipi non convertiti e richiede conferma. Nessuna cancellazione sicura forense garantita. Il provider cloud osserva metadati, tempi e dimensioni; il gestore dell'hosting può alterare codice e Google Identity è codice di terzi. Il provider non deve essere controllato dal gestore. Non è una garanzia legale di assenza di trattamento dati.
+
+Vedi DEPLOY.md e SECURITY.md.
