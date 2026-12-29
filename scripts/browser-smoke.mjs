@@ -21,7 +21,7 @@ try{
  await page.getByRole('button',{name:'Aggiungi movimento'}).click();
  await page.getByText('Movimento offline',{exact:false}).waitFor();
  await page.evaluate(()=>navigator.serviceWorker.ready);
- await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000}).catch(async()=>{await page.reload();await page.waitForFunction(()=>navigator.serviceWorker.controller!==null)});
+ await page.reload();await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
  await context.setOffline(true);
  await page.reload();
  await page.locator('#unlock input').fill(password);
