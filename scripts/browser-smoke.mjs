@@ -1,12 +1,13 @@
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 import assert from 'node:assert/strict';
 import{mkdir}from 'node:fs/promises';
-const browser=await chromium.launch({headless:true});
+const engine=process.env.BROWSER==='webkit'?webkit:chromium,engineName=engine.name(),base=process.env.BASE_URL||'http://localhost:8080/';
+const browser=await engine.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const password='browser test password 2026';
 try{
- await page.goto('http://localhost:8080');
+ await page.goto(base);
  await page.locator('#unlock input').fill(password);
  await page.getByRole('button',{name:'Sblocca / crea archivio'}).click();
  await page.getByRole('heading',{name:'Riepilogo'}).waitFor();
@@ -56,5 +57,5 @@ try{
  await page.getByRole('button',{name:'Sblocca / crea archivio'}).click();
  await page.getByRole('heading',{name:'Riepilogo'}).waitFor();
  assert.deepEqual(errors,[]);
- console.log('Mobile viewport, encrypted IndexedDB, persistence, offline reload OK');
-}catch(e){await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/browser-failure.png',fullPage:true}).catch(()=>{});console.error('Page errors:',errors);throw e}finally{await browser.close()}
+ console.log(engineName+': Mobile viewport, encrypted IndexedDB, persistence, offline reload, password rotation OK');
+}catch(e){await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/browser-'+engineName+'-failure.png',fullPage:true}).catch(()=>{});console.error('Page errors:',errors);throw e}finally{await browser.close()}

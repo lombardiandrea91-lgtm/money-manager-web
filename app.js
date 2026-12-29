@@ -109,4 +109,4 @@ $('lock').addEventListener('click',()=>lock().catch(e=>status(e.message)));
 setInterval(()=>{if(vault&&Date.now()-lastActivity>=config.idleLockMs)lock().catch(e=>status(e.message))},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vault&&Date.now()-lastActivity>=config.idleLockMs)lock().catch(e=>status(e.message))});
 window.addEventListener('online',runSync);
-navigator.serviceWorker?.register('./sw.js').catch(e=>status('Offline non disponibile: '+e.message));
+navigator.serviceWorker?.register('./sw.js').then(reg=>{const notify=()=>{if(reg.waiting&&navigator.serviceWorker.controller)status('Aggiornamento disponibile: chiudi tutte le schede e riapri Money Manager dopo aver salvato.');};notify();reg.addEventListener('updatefound',()=>{reg.installing?.addEventListener('statechange',()=>{if(reg.installing?.state==='installed'||reg.waiting)notify()})})}).catch(e=>status('Offline non disponibile: '+e.message));

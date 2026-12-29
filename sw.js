@@ -1,1 +1,12 @@
-const cache='mm-web-v9';const assets=['./','./index.html','./style.css','./app.js','./config.js','./group-share.js','./collab.js','./model.js','./crypto.js','./vault.js','./sync.js','./android.js','./csv.js','./bank.js','./xlsx.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(assets))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mm-web-')&&k!==cache).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;const url=new URL(e.request.url),scope=new URL(self.registration.scope);if(!url.pathname.startsWith(scope.pathname))return;if(e.request.mode==='navigate'){e.respondWith(caches.match('./index.html').then(r=>r||fetch(e.request)));return}e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))})
+const scope=new URL(self.registration.scope);
+const prefix='mm-web-'+encodeURIComponent(scope.pathname)+'-';
+const cache=prefix+'source-v10';
+const assets=['./','./index.html','./style.css','./app.js','./config.js','./group-share.js','./collab.js','./model.js','./crypto.js','./vault.js','./sync.js','./android.js','./csv.js','./bank.js','./xlsx.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(assets))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==cache).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
+ if(e.request.mode==='navigate'){e.respondWith(caches.open(cache).then(c=>c.match('./index.html')).then(r=>r||fetch(e.request)));return}
+ e.respondWith(caches.open(cache).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)))
+});
