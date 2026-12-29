@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import{readFile}from 'node:fs/promises';
+import{importAndroid}from '../android.js';
+import{project,accounts,groupBalances,stats,budgetSpent,merge}from '../model.js';
+test('import original Kotlin EncryptedBackup v2 and payload codecs',async()=>{
+ const raw=await readFile(new URL('./fixtures/android-kotlin-v2.bin',import.meta.url));
+ const result=await importAndroid(raw,'kotlin fixture only 2026');
+ assert.equal(result.sourceEvents,12);assert.equal(result.events.length,14);assert.deepEqual(result.unsupported,[]);
+ const p=project(result.events);
+ assert.equal(p.account.length,2);
+ assert.equal(p.movement.length,2);
+ assert.equal(p.movement.find(x=>x.id==='expense-1').cents,300);
+ assert.equal(p.movement.find(x=>x.id==='expense-1').note,'Nota | test\\è');
+ assert.equal(p.planned[0].status,'confirmed');
+ assert.equal(p.transfer[0].date,'2025-01-01');
+ assert.deepEqual(accounts(p).map(x=>[x.id,x.balance]).sort(),[['acct-a',8200],['acct-b',1000]]);
+ assert.equal(stats(p,'2025-01','EUR').expense,800);
+ assert.equal(budgetSpent(p,p.budget[0]),300);
+ assert.equal(p.member.find(x=>x.name==='Amico').archived,true);
+ assert.deepEqual([...groupBalances(p,'group-1')].sort(),[['group-1:test-member',-500],['group-1:test-owner',500]]);
+ assert.equal(merge(result.events,result.events).length,14);
+ await assert.rejects(importAndroid(raw,'not the password'));
+});
