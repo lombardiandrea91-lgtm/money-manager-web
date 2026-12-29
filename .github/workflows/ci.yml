@@ -22,3 +22,4 @@ jobs:
           python3 -m http.server 8080 > /tmp/mm-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:8080 >/dev/null && break; sleep 1; done
           node scripts/browser-smoke.mjs
+          node scripts/provider-smoke.mjs

@@ -20,6 +20,15 @@ try{
  await page.locator('input[name=note]').fill('Movimento offline');
  await page.getByRole('button',{name:'Aggiungi movimento'}).click();
  await page.getByText('Movimento offline',{exact:false}).waitFor();
+ await page.getByRole('button',{name:'Importa',exact:true}).click();
+ await page.locator('input[type=file]').setInputFiles('test/fixtures/bank.xlsx');
+ await page.getByRole('button',{name:'Analizza file'}).click();
+ await page.getByText('bank.xlsx · 2 righe',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Valida e visualizza riepilogo'}).click();
+ await page.getByText('1 importabili · 0 duplicati · 1 errori',{exact:true}).waitFor();
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Conferma importazione'}).click();
+ await page.getByText('Importati 1 movimenti.',{exact:true}).waitFor();
  await page.evaluate(()=>navigator.serviceWorker.ready);
  await page.reload();await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
  await context.setOffline(true);
