@@ -1,0 +1,35 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const password='browser test password 2026';
+try{
+ await page.goto('http://localhost:8080');
+ await page.locator('#unlock input').fill(password);
+ await page.getByRole('button',{name:'Sblocca / crea archivio'}).click();
+ await page.getByRole('heading',{name:'Riepilogo'}).waitFor();
+ await page.getByRole('button',{name:'Conti',exact:true}).click();
+ await page.locator('input[name=name]').first().fill('Conto test');
+ await page.getByRole('button',{name:'Crea conto'}).click();
+ await page.getByText('Conto test ·', {exact:false}).first().waitFor();
+ await page.getByRole('button',{name:'Movimenti',exact:true}).click();
+ await page.locator('select[name=kind]').selectOption('income');
+ await page.locator('input[name=amount]').fill('12,50');
+ await page.locator('input[name=category]').fill('Test');
+ await page.locator('input[name=note]').fill('Movimento offline');
+ await page.getByRole('button',{name:'Aggiungi movimento'}).click();
+ await page.getByText('Movimento offline',{exact:false}).waitFor();
+ await page.evaluate(()=>navigator.serviceWorker.ready);
+ await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:20000}).catch(async()=>{await page.reload();await page.waitForFunction(()=>navigator.serviceWorker.controller!==null)});
+ await context.setOffline(true);
+ await page.reload();
+ await page.locator('#unlock input').fill(password);
+ await page.getByRole('button',{name:'Sblocca / crea archivio'}).click();
+ await page.getByRole('heading',{name:'Riepilogo'}).waitFor();
+ await page.getByRole('button',{name:'Movimenti',exact:true}).click();
+ await page.getByText('Movimento offline',{exact:false}).waitFor();
+ const plaintext=await page.evaluate(async()=>{const db=await new Promise((ok,no)=>{const r=indexedDB.open('money-manager',2);r.onsuccess=()=>ok(r.result);r.onerror=no});const box=await new Promise(ok=>{const r=db.transaction('vault').objectStore('vault').get('main');r.onsuccess=()=>ok(r.result)});db.close();return JSON.stringify(box).includes('Movimento offline')});
+ assert.equal(plaintext,false);assert.deepEqual(errors,[]);
+ console.log('Mobile viewport, encrypted IndexedDB, persistence, offline reload OK');
+}finally{await browser.close()}

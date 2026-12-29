@@ -1,0 +1,24 @@
+name: Test web app
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run check
+      - run: npm test
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8080 > /tmp/mm-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080 >/dev/null && break; sleep 1; done
+          node scripts/browser-smoke.mjs
