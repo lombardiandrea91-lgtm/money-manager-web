@@ -6,6 +6,7 @@ PWA local-first per finanze personali, senza database finanziario del gestore. V
 - Movimenti, conti multivaluta (nessuna conversione automatica), trasferimenti, categorie, budget mensili e statistiche.
 - Spese pianificate e ricorrenti con conferma esplicita, registri di gruppo personali (quote uguali, percentuali, fisse, cassa comune, rimborsi).
 - IndexedDB con archivio AES-GCM e migrazione automatica dell'archivio web precedente.
+- CSV movimenti con deduplicazione per contenuto (formato web, non import bancari arbitrari).
 - Backup cifrati web e importazione unidirezionale MMB Android v1/v2 con report degli eventi non supportati.
 - Sync a eventi immutabili via WebDAV o Google Drive appDataFolder; connessione in memoria, ogni 60 secondi a pagina aperta.
 
@@ -13,6 +14,6 @@ PWA local-first per finanze personali, senza database finanziario del gestore. V
 Node 22 per i test: npm test. Per sviluppo: npm start, poi http://localhost:8080. Produzione: HTTPS statico. Nessun pacchetto runtime.
 
 ## Limiti
-Non è una replica completa di Android: inviti, ruoli, firme, revoca dei dispositivi, rimozione complessa dei membri, CSV e sincronizzazione diretta Android-web non sono trasferiti. I backup Android vengono autenticati con GCM ma non viene verificata ogni firma originale. La proiezione non garantisce tutte le invarianti del processore Android. L'importazione segnala tipi non convertiti e richiede conferma. Nessuna cancellazione sicura forense garantita. Il provider cloud osserva metadati, tempi e dimensioni; il gestore dell'hosting può alterare codice e Google Identity è codice di terzi. Il provider non deve essere controllato dal gestore. Non è una garanzia legale di assenza di trattamento dati.
+Non è una replica completa di Android: inviti, ruoli, firme, revoca dei dispositivi, rimozione complessa dei membri e sincronizzazione diretta Android-web non sono trasferiti. I backup Android vengono autenticati con GCM ma non viene verificata ogni firma originale. La proiezione non garantisce tutte le invarianti del processore Android. L'importazione segnala tipi non convertiti e richiede conferma. Nessuna cancellazione sicura forense garantita. Il provider cloud osserva metadati, tempi e dimensioni; il gestore dell'hosting può alterare codice e Google Identity è codice di terzi. Il provider non deve essere controllato dal gestore. Non è una garanzia legale di assenza di trattamento dati.
 
 Vedi DEPLOY.md e SECURITY.md.
