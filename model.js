@@ -24,7 +24,7 @@ export function validate(e){
  case 'budget':check(positive()&&name(d.category)&&/^\d{4}-(0[1-9]|1[0-2])$/.test(d.month)&&opt(d.group));break;
  case 'planned':case 'rule':check(positive()&&dated()&&name(d.category)&&note(d.note)&&opt(d.account));if(e.entity==='rule')check(['weekly','monthly','yearly','daily'].includes(d.frequency));else check(['pending','confirmed','cancelled'].includes(d.status));break;
  case 'group':check(name(d.name)&&currency(d.currency)&&['split','cash'].includes(d.mode)&&typeof d.archived==='boolean');break;
- case 'member':check(id(d.group)&&name(d.name));break;
+ case 'member':check(id(d.group)&&name(d.name)&&(d.archived===undefined||typeof d.archived==='boolean'));break;
  case 'shared':check(positive()&&dated()&&id(d.group)&&id(d.payer)&&note(d.note)&&Array.isArray(d.shares)&&d.shares.length>0&&d.shares.length<=1000&&d.shares.every(s=>id(s.member)&&Number.isSafeInteger(s.cents)&&s.cents>=0)&&new Set(d.shares.map(s=>s.member)).size===d.shares.length&&d.shares.reduce((n,s)=>n+s.cents,0)===d.cents);break;
  case 'settlement':check(positive()&&dated()&&id(d.group)&&id(d.from)&&id(d.to)&&d.from!==d.to&&note(d.note));break;
  case 'contribution':case 'cashExpense':check(positive()&&dated()&&id(d.group)&&id(d.member)&&note(d.note));break;

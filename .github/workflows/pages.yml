@@ -19,7 +19,7 @@ jobs:
       - run: npm run check && npm test
       - run: |
           mkdir -p dist
-          cp index.html style.css app.js model.js crypto.js vault.js android.js sync.js csv.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png dist/
+          cp index.html style.css app.js model.js crypto.js vault.js android.js sync.js csv.js bank.js xlsx.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png dist/
           touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

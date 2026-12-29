@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check app.js && node --check model.js && node --check crypto.js && node --check vault.js && node --check sync.js && node --check android.js && node --check csv.js && node --check sw.js && node --check scripts/browser-smoke.mjs",
+    "check": "node --check app.js && node --check model.js && node --check crypto.js && node --check vault.js && node --check sync.js && node --check android.js && node --check csv.js && node --check bank.js && node --check xlsx.js && node --check sw.js && node --check scripts/browser-smoke.mjs",
     "start": "python3 -m http.server 8080"
   }
 }

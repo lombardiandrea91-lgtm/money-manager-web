@@ -4,7 +4,7 @@
 Node.js 22: `npm test`, `npm run check`. Avvia `npm start` e apri http://localhost:8080. localhost è considerato contesto sicuro dai browser.
 
 ## Hosting
-Pubblica esclusivamente index.html, style.css, app.js, model.js, crypto.js, vault.js, android.js, sync.js, csv.js, sw.js, manifest.webmanifest e le tre icone. HTTPS obbligatorio. Non pubblicare backup, credenziali o dati utenti. Configura header di sicurezza, in particolare CSP e Referrer-Policy (anche presenti nell'HTML), X-Content-Type-Options nosniff e protezione framing. Non aggiungere analytics o tracker.
+Pubblica esclusivamente index.html, style.css, app.js, model.js, crypto.js, vault.js, android.js, sync.js, csv.js, bank.js, xlsx.js, sw.js, manifest.webmanifest e le tre icone. HTTPS obbligatorio. Non pubblicare backup, credenziali o dati utenti. Configura header di sicurezza, in particolare CSP e Referrer-Policy (anche presenti nell'HTML), X-Content-Type-Options nosniff e protezione framing. Non aggiungere analytics o tracker.
 
 GitHub Pages: Settings → Pages → Source: GitHub Actions. Il workflow di deployment è manuale e dipende dal piano GitHub; non rendere pubblico il repository per aggirare il limite senza autorizzazione. Alternativa: hosting statico collegato al repository privato. Testa l'origine definitiva prima di aggiungere dati reali. Lo storage del browser dipende dall'origine; usa backup cifrato per migrare a un altro dominio.
 

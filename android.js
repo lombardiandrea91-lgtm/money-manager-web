@@ -34,7 +34,7 @@ export async function importAndroid(buffer,password){
  case 'TRANSACTION_SCHEDULED':{const a=f(),target=text(decodeUrl(a[0])),nested=fields(text(decodeUrl(a[2])));del('movement',target);if(a[1]==='planned')put('planned',nested[0],planned(nested),':schedule');else if(a[1]==='recurring')put('rule',nested[0],rule(nested),':schedule');else throw Error('Pianificazione Android non supportata');break}
  case 'GROUP_CREATED':{const a=f(),d={name:a[2],mode:a[3]==='COMMON_CASH'?'cash':'split',currency:a[4],archived:false};groups.set(a[0],d);put('group',a[0],d);put('member',member(a[0],a[1]),{group:a[0],name:a[1]===author&&display?display:a[1]},':owner');break}
  case 'GROUP_ARCHIVED':case 'GROUP_UNARCHIVED':{const id=ref(payload),d=groups.get(id);check(d,'Gruppo Android mancante');put('group',id,{...d,archived:type==='GROUP_ARCHIVED'});break}
- case 'MEMBER_ADDED':{const a=f();put('member',member(a[0],a[1]),{group:a[0],name:a[2]});break}
+ case 'MEMBER_ADDED':{const a=f();put('member',member(a[0],a[1]),{group:a[0],name:a[2],archived:a[4]==='true'});break}
  case 'SHARED_EXPENSE_CREATED':case 'SHARED_EXPENSE_UPDATED':{const a=f();put('shared',a[0],{group:a[1],payer:member(a[1],a[2]),note:a[3],cents:Number(a[4]),currency:a[5],shares:a[6].split(';').filter(Boolean).map(s=>{const v=s.split(',');check(v[2]===a[5]);return {member:member(a[1],v[0]),cents:Number(v[1])}}),date:epoch(a[7],date),category:a[8]||''});break}
  case 'SHARED_EXPENSE_DELETED':del('shared',ref(payload));break;
  case 'SETTLEMENT_CREATED':{const a=f();put('settlement',a[0],{group:a[1],from:member(a[1],a[2]),to:member(a[1],a[3]),cents:Number(a[4]),currency:a[5],date:epoch(a[7],date),note:a[8]||''});break}

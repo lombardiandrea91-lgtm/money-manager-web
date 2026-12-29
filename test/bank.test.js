@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import{parseBankCsv,guess,bankDate,bankAmount,previewBank}from '../bank.js';
+test('bank date formats, Excel 1900 and 1904, invalid leap day',()=>{assert.equal(bankDate('29/02/2024'),'2024-02-29');assert.equal(bankDate('61'),'1900-03-01');assert.equal(bankDate('0',true),'1904-01-01');assert.throws(()=>bankDate('60'));assert.throws(()=>bankDate('31/02/2025'))});
+test('bank monetary formats, grouping and sign',()=>{assert.equal(bankAmount('-1.234,56',','),-123456);assert.equal(bankAmount('(1,234.56)','.'),-123456);assert.throws(()=>bankAmount('1.23.4',','));assert.throws(()=>bankAmount('1.234','.'))});
+test('semicolon CSV, mapping, invalid rows and deduplication',()=>{const rows=parseBankCsv('Data;Importo;Causale;Categoria\n01/01/2025;-12,50;Pranzo;Cibo\n01/01/2025;-12,50;Pranzo;Cibo\n31/02/2025;10;Errore;Varie',';');const config={mapping:guess(rows[0]),decimal:',',currency:'EUR',account:''};const r=previewBank(rows,config,[]);assert.equal(r.events.length,1);assert.equal(r.events[0].data.cents,1250);assert.equal(r.duplicates,1);assert.equal(r.issues.length,1);assert.equal(previewBank(rows,config,r.events).duplicates,2)});

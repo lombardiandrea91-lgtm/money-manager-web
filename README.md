@@ -6,7 +6,7 @@ PWA local-first per finanze personali, senza database finanziario del gestore. V
 - Movimenti, conti multivaluta (nessuna conversione automatica), trasferimenti, categorie, budget mensili e statistiche.
 - Spese pianificate e ricorrenti con conferma esplicita, registri di gruppo personali (quote uguali, percentuali, fisse, cassa comune, rimborsi).
 - IndexedDB con archivio AES-GCM e migrazione automatica dell'archivio web precedente.
-- CSV movimenti con deduplicazione per contenuto (formato web, non import bancari arbitrari).
+- CSV movimenti con deduplicazione per contenuto e importazione bancaria CSV/XLSX con mapping, anteprima, fogli multipli, validazione e conferma. Formule XLSX ignorate. Convenzione importi a due decimali per tutte le valute, come il parser Android; nessun cambio automatico.
 - Backup cifrati web e importazione unidirezionale MMB Android v1/v2 con report degli eventi non supportati.
 - Sync a eventi immutabili via WebDAV o Google Drive appDataFolder; connessione in memoria, ogni 60 secondi a pagina aperta.
 
