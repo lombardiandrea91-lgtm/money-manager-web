@@ -53,3 +53,24 @@ jobs:
           path: dist/
           include-hidden-files: true
           if-no-files-found: error
+  native-bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r native-bridge/requirements.txt
+      - run: python -m py_compile native-bridge/bridge.py native-bridge/apply_android_patch.py native-bridge/tests/verify_kotlin.py
+      - run: python -m unittest discover -s native-bridge/tests -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: money-manager-native-bridge
+          path: |
+            native-bridge/
+            !native-bridge/**/__pycache__/
+            !native-bridge/**/*.pyc
+          if-no-files-found: error

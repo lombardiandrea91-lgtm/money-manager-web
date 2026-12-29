@@ -5,3 +5,16 @@ dist/
 .env*
 playwright-report/
 test-results/
+
+.venv/
+__pycache__/
+*.pyc
+*.mmpeer
+*.mmout
+*.mmidentity
+*.mmgroup
+*.mmcollab
+*.mmjoin
+identity.pem
+identity.json
+phone.json

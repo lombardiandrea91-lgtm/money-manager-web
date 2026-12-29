@@ -39,3 +39,6 @@ I download vengono preparati nel browser e mostrati con un link esplicito «Scar
 
 ## Sync automatica gruppi
 Crea una cartella WebDAV condivisa per singolo workspace, con accesso per i partecipanti (credenziali individuali), CORS e PUT condizionale atomico come per lo storage personale. Non usare la cartella personale. Dopo l'invito firmato, ciascuno connette la stessa cartella con la passphrase separata. L'amministratore riceve le proposte e le approva; la nuova revisione viene pubblicata automaticamente. La coda locale è persistente, credenziali e passphrase restano nella sessione. In caso di revoca rimuovere anche l'accesso WebDAV, creare una nuova cartella con nuova passphrase e riconnettere solo i membri rimasti. Non condividere i file vecchi con il nuovo segreto. Nessun server del gestore, nessun servizio in background a PWA chiusa.
+
+## Bridge P2P Android
+Vedi [native-bridge/README.md](native-bridge/README.md): patch APK in checkout separato, associazione delle chiavi con impronta verificata, bridge locale e PWA su loopback. Il pacchetto statico pubblico non contiene il bridge Python. L'app pubblica resta compatibile con scambio file cifrato .mmpeer/.mmout.
